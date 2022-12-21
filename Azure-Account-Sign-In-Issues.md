@@ -10,5 +10,6 @@
 * Alternatively, you can search for setting `azure.cloud` in the settings search bar
 * Select your cloud under the setting `Azure: Cloud`
 
+## Additional Troubleshooting Steps
 _For additional troubleshooting steps, please refer to the Azure Account Troubleshooting Guide [here](https://github.com/microsoft/vscode-azure-account/wiki/Troubleshooting)_
 
