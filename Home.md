@@ -7,4 +7,4 @@ Here you can find Frequently asked questions and some common troubleshooting gui
 
 ## FAQ and Troubleshooting
 
-* [FAQ]()
+* [FAQ](https://github.com/microsoft/vscode-tools-for-ai/wiki/FAQ)
