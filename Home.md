@@ -5,4 +5,4 @@ Here you can find Frequently asked questions and some common troubleshooting gui
 ## FAQ and Troubleshooting
 
 * [FAQ](https://github.com/microsoft/vscode-tools-for-ai/wiki/FAQ)
-* [Azure Account Sign in Issues](https://github.com/microsoft/vscode-tools-for-ai/wiki/Azure-Account-Sign-in-Issues)
+* [Azure Account Sign In Issues](https://github.com/microsoft/vscode-tools-for-ai/wiki/Azure-Account-Sign-in-Issues)
