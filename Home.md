@@ -1,6 +1,3 @@
-# Home
-
-
 ## Welcome to the Azure ML Extension for Visual Studio Code wiki!
 
 Here you can find Frequently asked questions and some common troubleshooting guides for Azure Machine Learning, Azure Machine Learning - Remote and Azure Machine Learning - Remote (Web) extensions
