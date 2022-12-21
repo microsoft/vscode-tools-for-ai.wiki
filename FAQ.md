@@ -33,3 +33,6 @@ To learn how to manage Azure Machine Learning resources with the VS Code extensi
 
 ### How to train an image classification model using TensorFlow and the Azure Machine Learning Extension ?
 To learn how to train an image classification model to recognize hand-written numbers using TensorFlow and the Azure Machine Learning Visual Studio Code Extension, follow the instructions [here](https://learn.microsoft.com/en-us/azure/machine-learning/tutorial-train-deploy-image-classification-model-vscode)
+
+### How to install an old version of the extension ?
+In case the latest version of the extension is not working for you, please open an issue in our repo. In the meanwhile, you can install a previous version of the extension by following the steps [here](https://code.visualstudio.com/updates/v1_30#_install-previous-versions)
