@@ -49,6 +49,16 @@ To create resources using the Azure ML extension, you need to install the CLI (v
 
 ![image](https://user-images.githubusercontent.com/44413557/161294326-903c003a-9f2b-4bea-8e60-c9782f749b2f.png)
 
+## How to get **Trace** logs for Azure ML YAML Language Server?
+
+* You can enable **Trace** logging by changing the user setting _azureML.yaml.trace.server_ to **messages**
+
+![image](https://user-images.githubusercontent.com/44413557/209113870-293c2b2a-eb7a-48bc-b357-66069914d716.png)
+
+* Then just use the YAML language features, open the **Output Channel** (Ctrl + Shift + U or View -> Output), and select the **Azure ML YAML Support** output:
+
+![image](https://user-images.githubusercontent.com/44413557/209112170-fff42b7a-dd32-4e8f-9128-ca3fa540ad89.png)
+
 ## How to get **Trace** logs for Azure Machine Learning - Remote extension ?
 Please refer to the steps below to get trace logs in Azure Machine Learning - Remote extension:
 
@@ -59,3 +69,4 @@ Please refer to the steps below to get trace logs in Azure Machine Learning - Re
 * Then just try to make a remote connection in the VSCode window and after the connection either succeeds or fails, open the **Output Channel** (Ctrl + Shift + U or View -> Output), and select the **Azure ML - Remote** output:
 
 ![image](https://user-images.githubusercontent.com/44413557/161811181-abc0a190-a968-4955-8d5b-e41923898c30.png)
+
