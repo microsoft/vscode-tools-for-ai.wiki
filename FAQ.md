@@ -36,3 +36,6 @@ To learn how to train an image classification model to recognize hand-written nu
 
 ## How to install an old version of the extension ?
 In case the latest version of the extension is not working for you, please open an issue in our repo. In the meanwhile, you can install a previous version of the extension by following the steps [here](https://code.visualstudio.com/updates/v1_30#_install-previous-versions)
+
+## How to install and set up the CLI (v2) to use with the Azure ML extension ?
+To set up the Azure CLI and ML extension, please follow the instructions [here](https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-cli?tabs=public)
