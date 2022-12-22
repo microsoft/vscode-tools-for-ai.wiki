@@ -1,4 +1,3 @@
-# Common Azure Sign In Problems in the extension 
 ## If you are having trouble signing in to Azure using the Azure Machine Learning extension, please try one of the following:
 
 * Update the extension to the latest version and then try again.
