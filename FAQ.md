@@ -70,3 +70,5 @@ Please refer to the steps below to get trace logs in Azure Machine Learning - Re
 
 ![image](https://user-images.githubusercontent.com/44413557/161811181-abc0a190-a968-4955-8d5b-e41923898c30.png)
 
+## How to install pre-release version of the extension ?
+To install a pre-release version of an extension in Visual Studio Code, please follow the instructions [here](https://code.visualstudio.com/updates/v1_63#_pre-release-extensions)
