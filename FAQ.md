@@ -72,3 +72,6 @@ Please refer to the steps below to get trace logs in Azure Machine Learning - Re
 
 ## How to install pre-release version of the extension ?
 To install a pre-release version of an extension in Visual Studio Code, please follow the instructions [here](https://code.visualstudio.com/updates/v1_63#_pre-release-extensions)
+
+## How to install an extension from VSIX ?
+To install an extension from VSIX in Visual Studio Code, please follow the instructions [here](https://code.visualstudio.com/docs/editor/extension-marketplace#_install-from-a-vsix)
