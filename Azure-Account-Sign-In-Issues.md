@@ -10,7 +10,7 @@
 * Alternatively, you can search for setting `azure.cloud` in the settings search bar
 * Select your cloud under the setting `Azure: Cloud`
 
-## Set you Authentication Library to ADAL
+## Set your Authentication Library to ADAL
 * Open VSCode [settings](https://code.visualstudio.com/docs/getstarted/settings)
 * Navigate to `User -> Extensions -> Azure configuration`
 * Alternatively, you can search for setting `azure.authenticationLibrary` in the settings search bar
