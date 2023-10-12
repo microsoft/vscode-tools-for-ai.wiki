@@ -70,6 +70,19 @@ Please refer to the steps below to get trace logs in Azure Machine Learning - Re
 
 ![image](https://user-images.githubusercontent.com/44413557/161811181-abc0a190-a968-4955-8d5b-e41923898c30.png)
 
+## How to get logs for Azure Machine Learning - Remote (Web) connection in VS Code Web (vscode.dev) ?
+
+Please refer to the steps below to get logs for Azure Machine Learning - Remote (Web) connection in VS Code Web (vscode.dev):
+
+* Connect to VS Code Web using Azure Machine Learning Studio or AI Studio, open the **Output Channel** (Ctrl + Shift + U or View -> Output), and select the **Azure ML - Remote Web** output:
+
+![image](https://github.com/microsoft/vscode-tools-for-ai/assets/44413557/4bd6a282-8f97-4e4a-ab7a-16862ed3696b)
+
+* Now select, vscode.dev output:
+
+![image](https://github.com/microsoft/vscode-tools-for-ai/assets/44413557/b8432b90-87df-46f0-9495-306746b32b69)
+
+
 ## How to install pre-release version of the extension ?
 To install a pre-release version of an extension in Visual Studio Code, please follow the instructions [here](https://code.visualstudio.com/updates/v1_63#_pre-release-extensions)
 
