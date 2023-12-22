@@ -5,7 +5,7 @@ The Azure ML and Azure ML - Remote extensions have undergone an authentication u
 ## Why this is happening ?
 
 The native VSCode authentication has multiple benefits:
-* It removes our dependency on Azure Account extension. 
+* It removes our dependency on Azure Account extensions. 
 * It removes the dependency of remote connections on Azure ML extension, enabling us to support MSAL authentication provider in both the extension
 * It allows the user to reuse the VSCode sign in sessions for all the extensions i.e. if you are already signed in to your account (e.g. for settings sync), you can use the same for your extensions
 
