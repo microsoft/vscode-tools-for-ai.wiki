@@ -19,7 +19,7 @@ The native VSCode authentication has multiple benefits:
 
 * Open VS Code and ensure you are signed into your account. You may sign in using the `Azure ML: Sign In` command (accessible via the [command palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette)).
 * Run `Azure ML: Sign In to Directory`
-* Select a new tenant from the list of displayed tenants.
+* Select a tenant from the list of displayed tenants.
 * Complete MFA if required.
 
 ### If you are using non-public clouds (e.g. AzureUSGovernment, AzureChina etc...):
