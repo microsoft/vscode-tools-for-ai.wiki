@@ -13,7 +13,7 @@ The native VSCode authentication has multiple benefits:
 
 ### If you are on an old version of VSCode or the extension:
 * Make sure you have the latest version of VSCode installed
-* Make sure you have the Azure ML and Azure ML - Remote extension's version updated to a minimum of 0.44.0
+* Make sure you have the Azure ML and Azure ML - Remote extension's version updated to a minimum of `0.44.0`
 
 ### If your subscription is associated with a tenant/directory other the default tenant/directory
 
