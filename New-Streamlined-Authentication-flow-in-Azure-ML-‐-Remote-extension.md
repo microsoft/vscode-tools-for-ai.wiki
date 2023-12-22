@@ -1,6 +1,6 @@
 ## What is happening ?
 
-The Azure ML and Azure ML-Remote extensions have undergone an authentication update to improve security and flexibility. The old flow, which eventually depended on the Azure Account extension to obtain authentication tokens has been replaced with native VSCode authentication providers. 
+The Azure ML and Azure ML - Remote extensions have undergone an authentication update to improve security and flexibility. The old flow, which eventually depended on the Azure Account extension to obtain authentication tokens has been replaced with native VSCode authentication providers. 
 
 ## Why this is happening ?
 
