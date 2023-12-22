@@ -15,17 +15,16 @@ The native VSCode authentication has multiple benefits:
 * Make sure you have the latest version of VSCode installed
 * Make sure you have the Azure ML and Azure ML - Remote extension's version updated to a minimum of 0.44.0
 
-### Non-Default Tenant/Directory
+### If your subscription is associated with a tenant/directory other the default tenant/directory
 
+* Open VS Code and ensure you are signed into your account. You may sign in using the `Azure ML: Sign In` command (accessible via the [command palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette)).
 * Run `Azure ML: Sign In to Directory`
-* Select non-default tenant/directory.
+* Select a new tenant from the list of displayed tenants.
 * Complete MFA if required.
 
-### If you are using non-public clouds (e.g. AzureUSGovernment, AzureChina, AzureGermanCloud):
+### If you are using non-public clouds (e.g. AzureUSGovernment, AzureChina etc...):
 
 * Open VSCode [settings](https://code.visualstudio.com/docs/getstarted/settings)
-* Navigate to `User -> Extensions -> Azure configuration`
-* Alternatively, you can search for setting `azure.cloud` in the settings search bar
-* Select your cloud under the setting `Azure: Cloud`
-
-By following these troubleshooting steps, users can smoothly transition to the updated authentication flow in the Azure ML and Azure ML-Remote extensions.
+* Navigate to `Workspace -> Extensions -> Microsoft Sovereign Cloud`
+* Alternatively, you can search for setting `microsoft-sovereign-cloud.environment` in the settings search bar
+* Select your cloud under the setting `Microsoft-sovereign-cloud: Environment`
