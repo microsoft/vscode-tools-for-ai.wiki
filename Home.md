@@ -9,4 +9,4 @@ Here you can find Frequently asked questions and some common troubleshooting gui
 * [Remote Connection to Compute instance Issues](https://github.com/microsoft/vscode-tools-for-ai/wiki/Remote-connection-to-Compute-instance-issues)
 * [Azure ML YAML Issues](https://github.com/microsoft/vscode-tools-for-ai/wiki/Azure-ML-YAML-issues)
 * [Proxy Authentication Issue](https://github.com/microsoft/vscode-tools-for-ai/wiki/Proxy-Authentication-Issue)
-* [New Streamlined Authentication flow in AzureML-Remote extension]https://github.com/microsoft/vscode-tools-for-ai/wiki/New-Streamlined-Authentication-flow-in-Azure-ML-%E2%80%90-Remote-extension
+* [New Streamlined Authentication flow in AzureML-Remote extension](https://github.com/microsoft/vscode-tools-for-ai/wiki/New-Streamlined-Authentication-flow-in-Azure-ML-%E2%80%90-Remote-extension)
