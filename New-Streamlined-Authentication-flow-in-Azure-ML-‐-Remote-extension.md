@@ -26,4 +26,4 @@ The native VSCode authentication has multiple benefits:
 * Open VSCode [settings](https://code.visualstudio.com/docs/getstarted/settings)
 * Navigate to `Workspace -> Extensions -> Microsoft Sovereign Cloud`.
 * Alternatively, you can search for setting `microsoft-sovereign-cloud.environment` in the settings search bar.
-* Select your cloud under the setting `Microsoft-sovereign-cloud: Environment` under `Workspace` settings.
+* Select your cloud under the setting `Microsoft-sovereign-cloud: Environment` under `User` settings.
