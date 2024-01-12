@@ -27,3 +27,8 @@ The native VSCode authentication has multiple benefits:
 * Navigate to `Workspace -> Extensions -> Microsoft Sovereign Cloud`.
 * Alternatively, you can search for setting `microsoft-sovereign-cloud.environment` in the settings search bar.
 * Select your cloud under the setting `Microsoft-sovereign-cloud: Environment` under `User` settings.
+
+## Known Issues
+* If you are already signed in with an Azure Account, signing in with a new Azure account without signing out from the existing one makes the subscriptions inaccessible from the extensions. See [here](https://github.com/microsoft/vscode-azuretools/issues/1651)
+* When changing the `microsoft-sovereign-cloud.environment` setting, the tree view is not refreshed automatically and you have to refresh it manually. Additionally, the Sign In button in the tree view or the Sign In command in the command palette won't work immediately until, you have reloaded the window
+* Azure ML extension is unable to pick other Azure extensions' sign in and you have to sign in separately for this extension
