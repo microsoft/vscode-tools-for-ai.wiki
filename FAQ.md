@@ -92,4 +92,4 @@ To install an extension from VSIX in Visual Studio Code, please follow the instr
 ## How to install an older version of VS Code ?
 You can install a previous release of VS Code by uninstalling your current version and then installing the download provided at the top of a specific [release notes](https://code.visualstudio.com/updates) page.
 
->**Note:** On Linux: If the VS Code repository was installed correctly then your system package manager should handle auto-updating in the same way as other packages on the system. See [Installing VS Code on Linux](https://code.visualstudio.com/docs/setup/linux.md).
+>**Note:** On Linux: If the VS Code repository was installed correctly then your system package manager should handle auto-updating in the same way as other packages on the system. See [Installing VS Code on Linux](https://code.visualstudio.com/docs/setup/linux).
