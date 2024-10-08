@@ -88,3 +88,8 @@ To install a pre-release version of an extension in Visual Studio Code, please f
 
 ## How to install an extension from VSIX ?
 To install an extension from VSIX in Visual Studio Code, please follow the instructions [here](https://code.visualstudio.com/docs/editor/extension-marketplace#_install-from-a-vsix)
+
+## How to install an older version of VS Code ?
+You can install a previous release of VS Code by uninstalling your current version and then installing the download provided at the top of a specific [release notes](https://code.visualstudio.com/updates) page.
+
+>**Note:** On Linux: If the VS Code repository was installed correctly then your system package manager should handle auto-updating in the same way as other packages on the system. See [Installing VS Code on Linux](https://code.visualstudio.com/docs/setup/linux.md).
