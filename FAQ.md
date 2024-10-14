@@ -41,9 +41,11 @@ In case the latest version of the extension is not working for you, please open 
 To create resources using the Azure ML extension, you need to install the CLI (v2). For setup instructions, see [Install, set up, and use the CLI (v2)](https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-cli).
 
 ## How to get **Trace** logs for Azure Machine Learning extension ?
-* You can enable **Trace** logging by changing the user setting _azureML.logging.level_ to **trace**
+* You can enable **Trace** logging by running the command _Developer: Set Log Level_ and then selecting the _Azure ML_ option and then selecting **Trace**
 
-![image](https://user-images.githubusercontent.com/44413557/161293991-21e6b65b-c25f-421f-8809-e7aa6550cc01.png)
+![image](https://github.com/user-attachments/assets/9e08bb96-5bd2-4087-8f51-7028d8f9afcc)
+![image](https://github.com/user-attachments/assets/c429660f-3c5d-415a-bb7c-235a0befcd56)
+![image](https://github.com/user-attachments/assets/bcb8a30a-f08f-401f-96e6-ae3f2a234a71)
 
 * Then just use the features that you want to capture the logs for, open the **Output Channel** (Ctrl + Shift + U or View -> Output), and select the **Azure ML** output:
 
@@ -62,9 +64,11 @@ To create resources using the Azure ML extension, you need to install the CLI (v
 ## How to get **Trace** logs for Azure Machine Learning - Remote extension ?
 Please refer to the steps below to get trace logs in Azure Machine Learning - Remote extension:
 
-* You can enable **Trace** logging by changing the user setting _azureML - Remote.logging.level_ to **trace**
+* You can enable **Trace** logging by running the command _Developer: Set Log Level_ and then selecting the _Azure ML_ option and then selecting **Trace**
 
-![image](https://user-images.githubusercontent.com/44413557/161809386-9dd36d4e-3a50-4b01-98e0-72cf977c09cb.png)
+![image](https://github.com/user-attachments/assets/9e08bb96-5bd2-4087-8f51-7028d8f9afcc)
+![image](https://github.com/user-attachments/assets/1af0fdf5-a0d0-40f5-8fc3-dd8711a1ea80)
+![image](https://github.com/user-attachments/assets/2f4dfda1-23ba-471f-9f61-8fa618595d9f)
 
 * Then just try to make a remote connection in the VSCode window and after the connection either succeeds or fails, open the **Output Channel** (Ctrl + Shift + U or View -> Output), and select the **Azure ML - Remote** output:
 
