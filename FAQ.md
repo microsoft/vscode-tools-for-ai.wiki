@@ -64,7 +64,7 @@ To create resources using the Azure ML extension, you need to install the CLI (v
 ## How to get **Trace** logs for Azure Machine Learning - Remote extension ?
 Please refer to the steps below to get trace logs in Azure Machine Learning - Remote extension:
 
-* You can enable **Trace** logging by running the command _Developer: Set Log Level_ and then selecting the _Azure ML_ option and then selecting **Trace**
+* You can enable **Trace** logging by running the command _Developer: Set Log Level_ and then selecting the _Azure ML - Remote_ option and then selecting **Trace**
 
 ![image](https://github.com/user-attachments/assets/9e08bb96-5bd2-4087-8f51-7028d8f9afcc)
 ![image](https://github.com/user-attachments/assets/1af0fdf5-a0d0-40f5-8fc3-dd8711a1ea80)
