@@ -19,6 +19,7 @@
 * Go to `User -> Extensions -> Microsoft account -> Microsoft Sovereign Cloud`.
 * Alternatively, search for `Microsoft-sovereign-cloud.Environment` in the settings search bar.
 * Select the appropriate cloud under `Microsoft-sovereign-cloud: Environment`.
+<img width="965" height="785" alt="image" src="https://github.com/user-attachments/assets/41aad568-be84-44bf-a72e-ef8c46be67d8" />
 
 
 
@@ -27,7 +28,7 @@
 * Navigate to `User -> Extensions -> Microsoft account -> Microsoft`.
 * Alternatively, search for `Microsoft.authentication.implementation`.
 * Switch between __msal__ and __msal-no-broker__ under `Microsoft-authentication: Implementation`.
-
+<img width="1051" height="757" alt="image" src="https://github.com/user-attachments/assets/a1732bae-1eb7-416f-b5b8-87e6a2e7c809" />
 
 
 ## Additional Troubleshooting
