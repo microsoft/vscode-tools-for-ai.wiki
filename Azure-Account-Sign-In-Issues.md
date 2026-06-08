@@ -9,13 +9,13 @@
 * If it still doesn't work, try to manually sign in by running the command `Azure: Sign In`. Note: To run a command, click `Ctrl/Cmd + Shift + P`
 
 ## If you are using non-public clouds (e.g. AzureUSGovernment, AzureChina, AzureGermanCloud):
-* Open VSCode [settings](https://code.visualstudio.com/docs/getstarted/settings)
-* Navigate to `User -> Extensions -> Azure configuration`
-* Alternatively, you can search for setting `azure.cloud` in the settings search bar
-* Select your cloud under the setting `Azure: Cloud`
+* Open VS Code [settings](https://code.visualstudio.com/docs/configure/settings)
+* Navigate to `User -> Extensions -> Microsoft account -> Microsoft Sovereign Cloud`
+* Alternatively, you can search for setting `Microsoft-sovereign-cloud.Environment` in the settings search bar
+* Select your cloud under the setting `Microsoft-sovereign-cloud: Environment`
 
 ## Switch Authentication Implementation between __msal__ and __msal-no-broker__
-* Open VSCode [settings](https://code.visualstudio.com/docs/configure/settings)
+* Open VS Code [settings](https://code.visualstudio.com/docs/configure/settings)
 * Navigate to `User -> Extensions -> Microsoft account -> Microsoft`
 * Alternatively, you can search for setting `Microsoft.authentication.implementation` in the settings search bar
 * Switch between __msal__ and __msal-no-broker__ under the setting `Microsoft-authentication: Implementation`
