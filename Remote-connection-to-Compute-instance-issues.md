@@ -42,7 +42,7 @@ Run these checks on the **same machine that runs VS Code**, using the same VPN a
 The WebSocket connection URL is logged at **Trace** level. Enable **global Trace logging before starting the Azure ML connection**; the default log level might not show the URL. On a first launch, **Azure ML - Remote** might not appear in the log-level picker because the extension has not activated or produced output yet. You do not need to find that channel to enable global logging.
 
 1. In the local VS Code window, open the Command Palette (**Cmd+Shift+P** on macOS or **Ctrl+Shift+P** on Windows/Linux) and run **Developer: Set Log Level...**.
-2. Select **Trace** directly in the top-level **All** section of the picker. Do not select an extension-specific entry, change only the Output panel's display filter, or click **Set as Default Log Level**.
+2. Select **Trace** directly in the top-level **All** section of the picker. 
 3. Start the Azure ML remote connection and reproduce the failure. If the process opens or reloads a VS Code window, verify the global log level is **Trace** in the window making the connection, then retry if necessary. Enabling Trace does not add URL details to earlier log entries.
 4. Open **View > Output**, select **Azure ML - Remote** from the channel dropdown after the connection attempt activates the extension, and search the new entries for `wss://`, especially a line beginning `[RemoteResolver] build connection to`. Copy the URL for the failing connection attempt and note its timestamp.
 
@@ -50,7 +50,7 @@ This temporarily increases logging across VS Code channels for the diagnostic se
 
 If no WebSocket URL appears after reproducing at Trace level, the connection might have failed before transport setup. Collect the preceding Trace errors for support rather than guessing a hostname or port.
 
-**The VS Code server dynamically selects an available application port in the range `8704`-`8710`; `8705` is only a sample, not a fixed connection port.** Use the port in the current attempt's Trace log. It can change on a later connection.
+**The VS Code server dynamically selects an available application port in the range `8704`-`8710`.** Use the port in the current attempt's Trace log. It can change on a later connection.
 
 The extension supports two endpoint formats. Replace `<application-port>` below with the port selected for that attempt:
 
