@@ -37,29 +37,39 @@ Do not disable the firewall or bypass certificate validation to make the test pa
 
 Run these checks on the **same machine that runs VS Code**, using the same VPN and network connection. DNS or TCP results from a different machine might not describe the failing client's connection.
 
-### 1. Identify the endpoint and destination port
+### 1. Enable Trace logging and identify the endpoint
 
-In VS Code, open **View > Output**, select **Azure ML - Remote**, and find the WebSocket URL for the failing connection attempt. Use the hostname and port from that URL, not just the compute instance's name.
+The WebSocket connection URL is logged at **Trace** level. Enable Trace logging **before reproducing the failure**; the default log level might not show the URL.
 
-The extension supports two endpoint formats. In the examples below, the remote application uses port `8705`:
+1. In the local VS Code window, open **View > Output** and select **Azure ML - Remote** from the channel dropdown. If the channel is missing, start an Azure ML connection attempt to activate the extension, then check again.
+2. Open the Command Palette (**Cmd+Shift+P** on macOS or **Ctrl+Shift+P** on Windows/Linux), run **Developer: Set Log Level...**, select **Azure ML - Remote**, and choose **Trace**. Change the channel's log level, not just the Output panel's display filter.
+3. Retry the Azure ML connection to reproduce the failure. If the process opens or reloads a VS Code window, verify that **Azure ML - Remote** is still set to **Trace** in the window making the connection, then retry if necessary. Enabling Trace does not add URL details to earlier log entries.
+4. Return to **View > Output > Azure ML - Remote** and search the new entries for `wss://`, especially a line beginning `[RemoteResolver] build connection to`. Copy the URL for the failing connection attempt and note its timestamp.
 
-| Connection path | WebSocket URL example | Hostname for DNS/TCP checks | TCP destination port |
+If no WebSocket URL appears after reproducing at Trace level, the connection might have failed before transport setup. Collect the preceding Trace errors for support rather than guessing a hostname or port.
+
+**The VS Code server dynamically selects an available application port in the range `8704`-`8710`; `8705` is only a sample, not a fixed connection port.** Use the port in the current attempt's Trace log. It can change on a later connection.
+
+The extension supports two endpoint formats. Replace `<application-port>` below with the port selected for that attempt:
+
+| Connection path | WebSocket URL format | Hostname for DNS/TCP checks | TCP destination port |
 | --- | --- | --- | --- |
-| Private endpoint | `wss://<compute-instance-name>.<region>.instances.azureml.ms:8705/nbip/v1.0/ws-tcp` | `<compute-instance-name>.<region>.instances.azureml.ms` | `8705` |
-| Public endpoint | `wss://<compute-instance-name>-8705.<region>.instances.azureml.ms/nbip/v1.0/ws-tcp` | `<compute-instance-name>-8705.<region>.instances.azureml.ms` | `443` |
+| Private endpoint | `wss://<compute-instance-name>.<region>.instances.azureml.ms:<application-port>/nbip/v1.0/ws-tcp` | `<compute-instance-name>.<region>.instances.azureml.ms` | `<application-port>` (`8704`-`8710`) |
+| Public endpoint | `wss://<compute-instance-name>-<application-port>.<region>.instances.azureml.ms/nbip/v1.0/ws-tcp` | `<compute-instance-name>-<application-port>.<region>.instances.azureml.ms` | `443` |
 
-The `-8705` in the public hostname selects the remote application port; it does **not** change the client's TCP destination port from `443` to `8705`. These are distinct connection paths, not interchangeable spellings of one address. The extension can try different paths on separate attempts, so compare log entries from the same attempt.
+The `-<application-port>` suffix in the public hostname selects the remote application port; it does **not** change the client's TCP destination port from `443` to that application port. For example, a public hostname containing `-8705` is still reached on TCP `443`. These are distinct connection paths, not interchangeable spellings of one address. The extension can try different paths on separate attempts, so compare log entries from the same attempt.
 
 For a private endpoint, first connect to the workspace VNet through your organization's VPN, ExpressRoute, or another approved private route. Do not enable public workspace access or switch to the public hostname just to bypass a private-network failure.
 
 ### 2. Resolve the hostname and test the TCP port
 
-Replace the placeholders before running either example. These examples use the **private endpoint** and port `8705`. For a public endpoint, set the hostname to `<compute-instance-name>-8705.<region>.instances.azureml.ms` and the TCP port to `443`. If your log shows another application port, adjust the values accordingly.
+Replace the placeholders before running either example. These examples use a **private endpoint** with the sample application port `8705`; replace `8705` with the actual port from your current Trace log. For a public endpoint, set the hostname to `<compute-instance-name>-<application-port>.<region>.instances.azureml.ms`, using the logged application port in the hostname, and set the TCP port to `443`.
 
 #### macOS or Linux
 
 ```bash
 ENDPOINT_HOST="<compute-instance-name>.<region>.instances.azureml.ms"
+# Example only: replace with the application port from your current Trace log.
 ENDPOINT_PORT=8705
 
 nslookup "$ENDPOINT_HOST"
@@ -72,6 +82,7 @@ If `nslookup` or `nc` is unavailable, use your organization's approved DNS/TCP d
 
 ```powershell
 $EndpointHost = "<compute-instance-name>.<region>.instances.azureml.ms"
+# Example only: replace with the application port from your current Trace log.
 $EndpointPort = 8705
 
 nslookup $EndpointHost
@@ -95,8 +106,8 @@ If a check fails, use this sequence with your network administrator rather than 
 
 1. Record the client source address or VPN subnet, destination hostname and resolved address, TCP destination port, UTC test time, and command output. Correlate these details with firewall and VPN logs to locate the failing hop.
 2. Correct DNS or routing first if the client cannot resolve or route to the expected endpoint. A firewall allow rule cannot repair a missing VPN route or incorrect private DNS configuration.
-3. For the private path, review client outbound rules, VPN policy, intervening firewalls, and NSGs that apply to the path to the workspace private endpoint. The [documented VS Code application-port range is TCP `8704`-`8710`](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?view=azureml-api-2#scenario-visual-studio-code). Verify the port in the failing log first, and allow the documented range on the required path for normal use because the server can select a different available port. Allowing only TCP `443` does not cover a private URL containing `:8705`.
-4. For an approved public connection, verify client/proxy outbound access to the exact public hostname on TCP `443`, including TLS and WebSocket upgrades. Do not open client-to-compute TCP `8705` solely because `-8705` appears in the public hostname. For Azure Firewall, follow the [application-rule versus network-rule guidance](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?view=azureml-api-2#scenario-third-party-firewall-or-azure-firewall-without-service-tags): HTTP/S ports use application rules, while other ports use network rules.
+3. For the private path, review client outbound rules, VPN policy, intervening firewalls, and NSGs that apply to the path to the workspace private endpoint. The [documented VS Code application-port range is TCP `8704`-`8710`](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?view=azureml-api-2#scenario-visual-studio-code). Verify the port in the failing Trace log first, and allow the documented range on the required path for normal use because the server can select a different available port. Allowing only TCP `443`, or only the sample port `8705`, does not cover this dynamic private-endpoint connection.
+4. For an approved public connection, verify client/proxy outbound access to the logged public hostname on TCP `443`, including TLS and WebSocket upgrades. Account for the application-port suffix changing within `8704`-`8710` on later connections. Do not open client-to-compute application ports solely because a port suffix appears in the public hostname. For Azure Firewall, follow the [application-rule versus network-rule guidance](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?view=azureml-api-2#scenario-third-party-firewall-or-azure-firewall-without-service-tags): HTTP/S ports use application rules, while other ports use network rules.
 5. Apply the smallest approved change for the required source, destination, protocol, and ports. Do not disable firewalls, add unrestricted internet-to-compute inbound access, publish a private endpoint, or bypass TLS certificate checks. If a proxy or TLS-inspection device blocks the WebSocket upgrade, have your administrator review its policy.
 6. Rerun the **same DNS and TCP commands from the same client** after each change, and compare the results and firewall logs. If the target listener's status is unknown, start the temporary listener in the WebSocket test below and repeat the checks using that test's hostname and port before concluding that more firewall access is needed.
 
@@ -105,6 +116,8 @@ Successful access to Azure ML studio on port `443` does not establish that the s
 ## Test inbound WebSocket connectivity
 
 The Azure Machine Learning - Remote extension uses WebSockets to communicate between your local Visual Studio Code client and the compute instance. This test starts a temporary WebSocket server on the compute instance and connects to it from your local machine.
+
+Unlike VS Code's dynamically selected application port, the temporary listener uses a port you choose explicitly. The commands below use `8705` only as a sample test port. Use the same chosen port for the listener and both client scripts; it does not establish which port VS Code will select.
 
 ### 1. Start a WebSocket server on the compute instance
 
@@ -123,7 +136,7 @@ The Azure Machine Learning - Remote extension uses WebSockets to communicate bet
 
    If your firewall blocks the download, download the binary on your local machine and upload it through **Azure Machine Learning studio > Authoring > Notebooks > Add files > Upload files**.
 
-3. Start the WebSocket server on port `8705`:
+3. Start the WebSocket server on an available test port in `8704`-`8710`, using `8705` as the example:
 
    ```bash
    ./websocat -s 8705
@@ -148,7 +161,7 @@ For a private endpoint, first connect your local machine to the workspace virtua
 
 #### Linux (Bash)
 
-Copy the following script to a Bash terminal. Set the four required values at the beginning. Set `PRIVATE_ENDPOINT=true` only when the workspace uses a private endpoint.
+Copy the following script to a Bash terminal. Set the four required values at the beginning, including `PORT` to the port chosen for the temporary listener. Set `PRIVATE_ENDPOINT=true` only when the workspace uses a private endpoint.
 
 ```bash
 set -euo pipefail
@@ -156,6 +169,7 @@ set -euo pipefail
 # Required settings
 COMPUTE_INSTANCE_NAME="<compute-instance-name>"
 REGION="<azure-region>"
+# Sample test port: must match the temporary websocat listener.
 PORT=8705
 PRIVATE_ENDPOINT=false
 
@@ -213,7 +227,7 @@ echo "Connecting to $websocket_url"
 
 #### Windows (PowerShell 7)
 
-Copy the following script to a PowerShell 7 terminal. Set the four required values at the beginning. Set `$PrivateEndpoint = $true` only when the workspace uses a private endpoint.
+Copy the following script to a PowerShell 7 terminal. Set the four required values at the beginning, including `$Port` to the port chosen for the temporary listener. Set `$PrivateEndpoint = $true` only when the workspace uses a private endpoint.
 
 ```powershell
 $ErrorActionPreference = "Stop"
@@ -221,6 +235,7 @@ $ErrorActionPreference = "Stop"
 # Required settings
 $ComputeInstanceName = "<compute-instance-name>"
 $Region = "<azure-region>"
+# Sample test port: must match the temporary websocat listener.
 $Port = 8705
 $PrivateEndpoint = $false
 
@@ -286,9 +301,9 @@ Type a message after `websocat` connects.
 
 The test succeeds when the message appears in the compute instance terminal. If the WebSocket connection cannot be established, return to [Check DNS and TCP connectivity from your local machine](#check-dns-and-tcp-connectivity-from-your-local-machine) and repeat the checks while the temporary listener is running. If TCP succeeds but the WebSocket test fails, investigate TLS, proxy/WebSocket upgrade handling, authentication, and the endpoint service rather than assuming that another TCP allow rule is needed.
 
-After a successful WebSocket test, retry the Azure ML connection from a local VS Code window. If the independent test succeeds but VS Code still fails, collect the VS Code and Azure ML - Remote extension versions, a fresh Azure ML - Remote output log, the exact UTC reproduction time, and the DNS/TCP results for support. Redact access tokens and authorization headers.
+After a successful WebSocket test, retry the Azure ML connection from a local VS Code window. Read the new Trace log to identify the port VS Code actually selected, rather than assuming that it matches the temporary listener's port. If the independent test succeeds but VS Code still fails, collect the VS Code and Azure ML - Remote extension versions, a fresh Azure ML - Remote Trace output log, the exact UTC reproduction time, and the DNS/TCP results for support. Redact access tokens and authorization headers.
 
-Stop the temporary `websocat` listener with **Ctrl+C** when testing is complete. Ask your administrator to remove any diagnostic-only rules and retain only the approved rules required for normal operation.
+Stop the temporary `websocat` listener with **Ctrl+C** when testing is complete. Restore the **Azure ML - Remote** log level to **Info** through **Developer: Set Log Level...**. Ask your administrator to remove any diagnostic-only rules and retain only the approved rules required for normal operation.
 
 ## Unsupported remote-in-remote connections
 
