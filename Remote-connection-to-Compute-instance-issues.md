@@ -39,12 +39,14 @@ Run these checks on the **same machine that runs VS Code**, using the same VPN a
 
 ### 1. Enable Trace logging and identify the endpoint
 
-The WebSocket connection URL is logged at **Trace** level. Enable Trace logging **before reproducing the failure**; the default log level might not show the URL.
+The WebSocket connection URL is logged at **Trace** level. Enable **global Trace logging before starting the Azure ML connection**; the default log level might not show the URL. On a first launch, **Azure ML - Remote** might not appear in the log-level picker because the extension has not activated or produced output yet. You do not need to find that channel to enable global logging.
 
-1. In the local VS Code window, open **View > Output** and select **Azure ML - Remote** from the channel dropdown. If the channel is missing, start an Azure ML connection attempt to activate the extension, then check again.
-2. Open the Command Palette (**Cmd+Shift+P** on macOS or **Ctrl+Shift+P** on Windows/Linux), run **Developer: Set Log Level...**, select **Azure ML - Remote**, and choose **Trace**. Change the channel's log level, not just the Output panel's display filter.
-3. Retry the Azure ML connection to reproduce the failure. If the process opens or reloads a VS Code window, verify that **Azure ML - Remote** is still set to **Trace** in the window making the connection, then retry if necessary. Enabling Trace does not add URL details to earlier log entries.
-4. Return to **View > Output > Azure ML - Remote** and search the new entries for `wss://`, especially a line beginning `[RemoteResolver] build connection to`. Copy the URL for the failing connection attempt and note its timestamp.
+1. In the local VS Code window, open the Command Palette (**Cmd+Shift+P** on macOS or **Ctrl+Shift+P** on Windows/Linux) and run **Developer: Set Log Level...**.
+2. Select **Trace** directly in the top-level **All** section of the picker. Do not select an extension-specific entry, change only the Output panel's display filter, or click **Set as Default Log Level**.
+3. Start the Azure ML remote connection and reproduce the failure. If the process opens or reloads a VS Code window, verify the global log level is **Trace** in the window making the connection, then retry if necessary. Enabling Trace does not add URL details to earlier log entries.
+4. Open **View > Output**, select **Azure ML - Remote** from the channel dropdown after the connection attempt activates the extension, and search the new entries for `wss://`, especially a line beginning `[RemoteResolver] build connection to`. Copy the URL for the failing connection attempt and note its timestamp.
+
+This temporarily increases logging across VS Code channels for the diagnostic session. Without setting a new default, the change does not persist after you fully quit VS Code and restart it; closing only one window might leave VS Code running. You can also restore the previous global level, normally **Info**, through the same command as soon as you finish collecting logs.
 
 If no WebSocket URL appears after reproducing at Trace level, the connection might have failed before transport setup. Collect the preceding Trace errors for support rather than guessing a hostname or port.
 
@@ -303,7 +305,7 @@ The test succeeds when the message appears in the compute instance terminal. If 
 
 After a successful WebSocket test, retry the Azure ML connection from a local VS Code window. Read the new Trace log to identify the port VS Code actually selected, rather than assuming that it matches the temporary listener's port. If the independent test succeeds but VS Code still fails, collect the VS Code and Azure ML - Remote extension versions, a fresh Azure ML - Remote Trace output log, the exact UTC reproduction time, and the DNS/TCP results for support. Redact access tokens and authorization headers.
 
-Stop the temporary `websocat` listener with **Ctrl+C** when testing is complete. Restore the **Azure ML - Remote** log level to **Info** through **Developer: Set Log Level...**. Ask your administrator to remove any diagnostic-only rules and retain only the approved rules required for normal operation.
+Stop the temporary `websocat` listener with **Ctrl+C** when testing is complete. Restore the previous global log level, normally **Info**, by running **Developer: Set Log Level...** and selecting that level in the **All** section, without setting a new default. Fully quitting and restarting VS Code also restores the configured default. Ask your administrator to remove any diagnostic-only rules and retain only the approved rules required for normal operation.
 
 ## Unsupported remote-in-remote connections
 
