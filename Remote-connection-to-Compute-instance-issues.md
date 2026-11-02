@@ -7,6 +7,11 @@ Use this guide when Visual Studio Code cannot connect to an Azure Machine Learni
 
 Before running the tests, verify that your network security groups (NSGs) and firewalls meet the [Azure Machine Learning network requirements](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?tabs=ipaddress%2Cpublic). Pay particular attention to the [Visual Studio Code scenario](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?view=azureml-api-2&tabs=ipaddress%2Cpublic#scenario-visual-studio-code).
 
+> [!IMPORTANT]
+> Current Azure ML - Remote versions enable `azureML-Remote.useExecServer` by default. For that mode, use
+> [Exec-server connections on port 8884](#exec-server-connections-on-port-8884), including the existing-service
+> WebSocket test. The later legacy/temporary-echo-server examples are not port-8884 exec tests.
+
 ## Test outbound connectivity from the compute instance
 
 The extension downloads the Visual Studio Code server from `update.code.visualstudio.com`. Run one of the following commands in a terminal on the compute instance:
@@ -33,7 +38,242 @@ If the test fails, work with your network administrator:
 
 Do not disable the firewall or bypass certificate validation to make the test pass.
 
+## Exec-server connections on port 8884
+
+When `azureML-Remote.useExecServer` is `true`, compute-instance connections use exec-server application port
+**8884**. Authentication, a healthy agent, and a reachable endpoint are separate requirements. A successful sign-in
+or an `active` unit alone does not establish that the remote workbench can open.
+
+> [!IMPORTANT]
+> "Only port 8884 is open" can describe the **client-to-compute private application path**, not all Azure access.
+> The client still needs approved HTTPS access for Microsoft Entra sign-in and Azure management. The compute needs
+> outbound HTTPS for CLI/server downloads and required extensions. Opening inbound 8884 does not replace those
+> outbound dependencies.
+
+### Check the managed service on the compute instance
+
+Run these commands in the **compute instance's terminal**, not on the local client:
+
+```bash
+systemctl is-active vscode-agent.service
+systemctl status --no-pager --full vscode-agent.service
+systemctl show vscode-agent.service \
+  -p ActiveState -p SubState -p Result -p ExecMainStatus -p MainPID
+sudo journalctl -u vscode-agent.service --since "30 minutes ago" --no-pager -n 100
+ss -ltnp 'sport = :8884'
+```
+
+An expected healthy state is `active (running)`, a live main process, and a listener on **127.0.0.1:8884**.
+The managed setup starts a command similar to:
+
+```text
+code command-shell --cli-data-dir <agent-directory>/cli --on-port=8884 --on-host=127.0.0.1
+```
+
+The loopback binding is intentional: the local agent is reached through the authenticated Azure ML endpoint.
+**Do not change it to `0.0.0.0`, expose a raw unauthenticated listener, or substitute the VM's IP address for the
+endpoint from the extension's Trace log.**
+
+`Loaded: ... disabled` describes automatic unit enablement; it does not mean an `active (running)` service is
+disabled now. Do not enable the unit just to change that label. A journal-rotation warning means older logs are
+unavailable, not that the service failed. Read the current journal and `$HOME/vscode-agent/cli.log` locally.
+
+If the service is inactive, correct the underlying failure first. An authorized administrator can then run
+`sudo systemctl start vscode-agent.service`. Coordinate restarts of a running agent with users because they can
+terminate remote sessions. If the unit/setup script is missing, ask the compute administrator or Azure ML support
+to restore the managed component rather than replacing it with an unrelated server.
+
+> [!CAUTION]
+> The supplied setup script can log environment values and token-related fields. Do not share unredacted journals,
+> CLI logs, `/etc/environment`, `/etc/environment.sso`, access tokens, or WebSocket authentication subprotocols.
+> Collect only redacted error lines and timestamps.
+
+### Identify installation and startup blockers
+
+The supplied unit runs as `azureuser`, reads `/etc/environment` and `/etc/environment.sso`, and starts
+`/mnt/batch/tasks/startup/wd/vscode-cli-setup-script.sh`. Diagnose with that user's home, permissions, and systemd
+environment in mind; success in an interactive Conda shell does not establish that the service can run.
+
+| Blocker                                                      | How to identify it                                                                                                                                                                                                     | Resolution                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Missing script, environment file, user, or working directory | Inspect `systemctl cat vscode-agent.service` and the journal for a missing file, failed environment load, `CHDIR`, or user error. `bash -n /mnt/batch/tasks/startup/wd/vscode-cli-setup-script.sh` checks syntax only. | Have the administrator restore the managed files/user/directory. Systemd must be able to read the environment files; the service user must be able to traverse the working directory and read the script. Do not copy credentials into a replacement script. |
+| DNS, outbound firewall, routing, proxy, or TLS failure       | Run the bounded download-host probe below from the compute. Inspect each redirect destination and the service's proxy configuration locally without printing credentials.                                              | Allow compute outbound TCP 443 to required download hosts and redirects. Correct DNS, routes, approved proxy settings, and enterprise CA trust. Do not bypass certificate checks.                                                                            |
+| Full disk, exhausted inodes, or quota                        | Run `df -h "$HOME" /tmp`, `df -i "$HOME" /tmp`, and, where supported, `quota -s`. Look for disk/quota errors during download or extraction.                                                                            | Free only known disposable files with the owner's approval or expand storage/quota. Do not delete the live agent directory or active server installs as a first step.                                                                                        |
+| Permission denied, read-only storage, or `noexec`            | Check `id`, `namei -l "$HOME/vscode-agent/code"`, `test -w "$HOME/vscode-agent"`, `test -x "$HOME/vscode-agent/code"`, and `findmnt -T "$HOME/vscode-agent" -o TARGET,OPTIONS`.                                        | Restore intended ownership and narrow permissions or use an administrator-approved writable, executable filesystem. Do not use `chmod 777`, broad recursive ownership changes, or disable mount protections.                                                 |
+| Missing tool, unsupported architecture, or unusable CLI      | Check `uname -m`, `getconf LONG_BIT`, and `command -v bash date getconf uname mkdir tar curl wget`. If present, run `"$HOME/vscode-agent/code" --version` locally.                                                     | Install missing tools through the approved OS/image process and use the matching architecture. At least one of `wget` or `curl` is needed, not both. A corrupt archive or an executable that cannot run needs repair, not another firewall rule.             |
+| Port already occupied                                        | Run `sudo ss -ltnp 'sport = :8884'` and identify the owner. The supplied script reports exit code 31.                                                                                                                  | An existing managed agent may already own the port. Do not start a second listener or kill an unidentified process; have the administrator reconcile duplicate startup attempts.                                                                             |
+| Process exits, is killed, or never becomes ready             | Inspect `Result`, `ExecMainStatus`, the journal, and `cli.log`. Have the administrator inspect kernel/OOM logs if memory pressure is suspected.                                                                        | Resolve the reported binary, permissions, storage, resource, or dependency failure. The script waits about 15 seconds for a `Listening on` line; an active unit alone is not an application readiness test.                                                  |
+
+For an x64 compute, this read-only network probe follows the setup script's download redirects:
+
+```bash
+curl --head --location --connect-timeout 10 --max-time 30 \
+  'https://code.visualstudio.com/sha/download?build=stable&os=cli-alpine-x64'
+```
+
+Use the platform selected for the compute's architecture. The supplied script selects `cli-alpine-x64`,
+`cli-alpine-arm64`, or `cli-linux-armhf`. A successful HEAD request verifies only that request's network/TLS/HTTP
+path, not that an archive can be downloaded, written, extracted, or executed. If HEAD is rejected, an administrator
+can use a bounded normal download to a new disposable file and check the archive without executing it.
+
+The initial host is `code.visualstudio.com`; redirects and later server installation can require
+`update.code.visualstudio.com`, `vscode.download.prss.microsoft.com`, and other hosts in the
+[VS Code network requirements](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?view=azureml-api-2#scenario-visual-studio-code).
+Correlate the failure with firewall logs. The supplied script's curl fallback uses `-k`;
+**do not copy that certificate-validation bypass into diagnostic commands**. Fix the trust chain instead.
+
+| Setup-script marker | Meaning in the supplied script                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `exitCode==25==`    | Cannot enter/create the agent directory.                                                                                                                                 |
+| `exitCode==26==`    | Unsupported architecture.                                                                                                                                                |
+| `exitCode==27==`    | Neither download attempt succeeds, including missing download tools. This also occurs if both installed downloaders fail; it does not necessarily mean tools are absent. |
+| `exitCode==28==`    | Caller-side download failure path; the supplied downloader normally exits with 27 before reaching this path.                                                             |
+| `exitCode==29==`    | `tar` is unavailable.                                                                                                                                                    |
+| `exitCode==30==`    | Archive extraction failed.                                                                                                                                               |
+| `exitCode==31==`    | Port 8884 is occupied.                                                                                                                                                   |
+| `exitCode==32==`    | The agent exited or did not report readiness within the startup check.                                                                                                   |
+
+The unit uses `TimeoutStartSec=0`, the downloads have no explicit overall deadline, and a failed CLI `--version`
+check recursively retries extraction. A unit stuck in `activating` is not proof of progress: inspect the last log
+message for a stalled download or repeated sanity checks. Report persistent loops to the managed-image owner rather
+than repeatedly restarting or modifying the startup script without review.
+
+### Configure the correct firewall path
+
+Use the endpoint and destination port from the **same exec connection attempt**:
+
+| Path                                  | Example WebSocket endpoint                                            | Client TCP destination |
+| ------------------------------------- | --------------------------------------------------------------------- | ---------------------- |
+| Private endpoint, exec server         | `wss://<compute>.<region>.instances.azureml.ms:8884/nbip/v1.0/ws-tcp` | **8884**               |
+| Approved public endpoint, exec server | `wss://<compute>-8884.<region>.instances.azureml.ms/nbip/v1.0/ws-tcp` | **443**, not 8884      |
+
+These are public-cloud examples, not hostname templates for every cloud or deployment; use the actual Trace URL.
+The `-8884` suffix in a public hostname does not change its HTTPS port from 443.
+
+For private connections, use the approved VPN, ExpressRoute, or peered route to the workspace network. Have the
+administrator verify private DNS, client outbound policy, VPN routes, intervening firewalls, and applicable NSGs.
+Allow **TCP 8884 only from approved client/VPN source networks to the intended private endpoint path**, including
+TLS and WebSocket upgrades. For Azure Firewall, nonstandard ports such as 8884 need the appropriate network rules;
+a rule for HTTPS on 443 does not cover 8884.
+
+Do not open 8884 to the internet, enable public workspace access to bypass private routing, disable firewalls, or
+change the agent's loopback binding. A firewall allow rule cannot repair missing routes, incorrect DNS, an inactive
+agent, or an authentication failure.
+
+### Test exec when only application port 8884 is open
+
+These checks use the **existing exec service on 8884**. They need no port 8705, temporary echo server, `websocat`,
+or new client download. Do not stop the agent or bind a test server to its occupied port.
+
+Enable `azureML-Remote.useExecServer` and open a new connection. Before reproducing, run **Developer: Set Log
+Level...** and select global **Trace**. Then open **View > Output > Azure ML - Remote** and find
+`[RemoteResolver] build connection to wss://...`. Do not copy an endpoint from a later legacy-fallback attempt.
+If the output says exec is being skipped because of its fallback cache, clear only **Exec server fallback cache**
+using **Azure ML - Remote: Clear cached data in global storage**, then open a new connection to retry before expiry.
+
+#### DNS, TCP, and TLS on the client
+
+On the Windows machine running VS Code, substitute the private hostname from that Trace entry:
+
+```powershell
+$EndpointHost = "<compute>.<region>.instances.azureml.ms"
+Resolve-DnsName $EndpointHost
+Test-NetConnection -ComputerName $EndpointHost -Port 8884 -InformationLevel Detailed
+```
+
+On a Linux or macOS client:
+
+```bash
+ENDPOINT_HOST="<compute>.<region>.instances.azureml.ms"
+nslookup "$ENDPOINT_HOST"
+nc -vz -w 10 "$ENDPOINT_HOST" 8884
+```
+
+Confirm the expected private DNS address and `TcpTestSucceeded: True` or a successful `nc` result. Ignore a failed
+ping if TCP succeeds. These are direct TCP tests; if VS Code uses an approved proxy, have the administrator check
+that route too. TCP success does not prove TLS, authentication, or WebSocket support.
+
+For a bounded, unauthenticated TLS/HTTP probe on the **same port**, run this command; use `curl.exe` in Windows
+PowerShell to avoid its `curl` alias:
+
+```bash
+curl --head --connect-timeout 10 --max-time 20 \
+  'https://<compute>.<region>.instances.azureml.ms:8884/'
+```
+
+Any HTTP response, even 401, 403, or 404, shows that this probe reached an HTTPS responder. It does not prove the
+agent is healthy or that an authenticated WebSocket upgrade works. Do not use `-k` to hide a TLS failure.
+
+#### Authenticated WebSocket upgrade on 8884
+
+Use **PowerShell 7** on Windows, Linux, or macOS. This test uses the built-in .NET WebSocket client, the real
+`/nbip/v1.0/ws-tcp` route, and the extension's authentication-subprotocol format. It sends no exec commands and
+starts no server.
+
+Use an existing, approved Azure CLI installation and run `az login --tenant <tenant-id>` separately if necessary,
+with the same authorized user, tenant, subscription, and cloud as VS Code. `azd auth login` does not sign in `az`.
+HTTPS access for token acquisition is still required, independently of the private application port being tested.
+Replace both placeholders below, using the exact private hostname/path from Trace and keeping **`:8884`**:
+
+```powershell
+$ErrorActionPreference = "Stop"
+$SubscriptionId = "<subscription-id>"
+$WebSocketUri = [Uri]"wss://<compute>.<region>.instances.azureml.ms:8884/nbip/v1.0/ws-tcp"
+if ($WebSocketUri.Scheme -ne "wss" -or $WebSocketUri.Port -ne 8884 -or
+    $WebSocketUri.AbsolutePath -ne "/nbip/v1.0/ws-tcp") {
+    throw "Use the logged private exec endpoint with wss, port 8884, and /nbip/v1.0/ws-tcp."
+}
+if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
+    throw "Azure CLI is required. Install it through your approved process."
+}
+
+$AccessToken = az account get-access-token --subscription $SubscriptionId `
+    --query accessToken --output tsv --only-show-errors
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($AccessToken)) {
+    throw "Token acquisition failed. Check az login, tenant, subscription, cloud, and HTTPS access."
+}
+
+$Client = [System.Net.WebSockets.ClientWebSocket]::new()
+$Deadline = [System.Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds(15))
+try {
+    $Client.Options.AddSubProtocol("x-ms-proxy#Authorization#Bearer%20${AccessToken}")
+    $Client.ConnectAsync($WebSocketUri, $Deadline.Token).GetAwaiter().GetResult()
+    if ($Client.State -ne [System.Net.WebSockets.WebSocketState]::Open) {
+        throw "The WebSocket did not reach Open state."
+    }
+    Write-Host "PASS: TLS and the authenticated WebSocket upgrade succeeded on port 8884."
+}
+catch {
+    $FailureType = $_.Exception.GetBaseException().GetType().Name
+    throw "WebSocket probe failed ($FailureType). Inspect TLS, upgrade policy, authentication, and agent logs locally."
+}
+finally {
+    $Client.Abort()
+    $Client.Dispose()
+    $Deadline.Dispose()
+    $AccessToken = $null
+}
+```
+
+Do not print the token or subprotocol, enable verbose token logging, or share unredacted exceptions/headers.
+The probe deliberately closes its socket. A successful upgrade tests that route's TLS, authentication, and
+WebSocket handshake; it does **not** perform VSDA verification or the exec `serve` RPC, download the matching
+VS Code server, or prove that a remote workbench opens. Do not send echo messages to this binary-protocol endpoint.
+
+| Result                                         | Next action                                                                                                                                                            |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Private DNS is wrong or TCP times out          | Correct DNS, VPN/peering routes, and scoped port-8884 rules. Correlate source/destination addresses and UTC time with firewall logs.                                   |
+| TCP works but TLS fails                        | Check certificate trust, hostname/SNI, TLS inspection, and the endpoint route; do not bypass certificate validation.                                                   |
+| HTTPS responds but the WebSocket upgrade fails | Check the current token, correct tenant/cloud/user access, WebSocket/subprotocol handling, and agent/reverse-proxy logs. HTTP 401/403 is not proof of a blocked port.  |
+| WebSocket succeeds but VS Code still fails     | Check VSDA/challenge errors, agent `serverlog` output, download dependencies, disk/permissions, and matching client/server builds. Collect a fresh redacted Trace log. |
+
+If exec is disabled or falls back to legacy, the application port and tests differ. Opening 8884 alone does not
+enable legacy fallback. Restore the previous VS Code log level, normally **Info**, when diagnostics are complete.
+
 ## Check DNS and TCP connectivity from your local machine
+
+This section describes the **legacy connection path**, when exec is disabled or fallback has selected legacy.
+For exec connections, use the [port-8884 checks above](#test-exec-when-only-application-port-8884-is-open).
 
 Run these checks on the **same machine that runs VS Code**, using the same VPN and network connection. DNS or TCP results from a different machine might not describe the failing client's connection.
 
@@ -42,7 +282,7 @@ Run these checks on the **same machine that runs VS Code**, using the same VPN a
 The WebSocket connection URL is logged at **Trace** level. Enable **global Trace logging before starting the Azure ML connection**; the default log level might not show the URL. On a first launch, **Azure ML - Remote** might not appear in the log-level picker because the extension has not activated or produced output yet. You do not need to find that channel to enable global logging.
 
 1. In the local VS Code window, open the Command Palette (**Cmd+Shift+P** on macOS or **Ctrl+Shift+P** on Windows/Linux) and run **Developer: Set Log Level...**.
-2. Select **Trace** directly in the top-level **All** section of the picker. 
+2. Select **Trace** directly in the top-level **All** section of the picker.
 3. Start the Azure ML remote connection and reproduce the failure. If the process opens or reloads a VS Code window, verify the global log level is **Trace** in the window making the connection, then retry if necessary. Enabling Trace does not add URL details to earlier log entries.
 4. Open **View > Output**, select **Azure ML - Remote** from the channel dropdown after the connection attempt activates the extension, and search the new entries for `wss://`, especially a line beginning `[RemoteResolver] build connection to`. Copy the URL for the failing connection attempt and note its timestamp.
 
@@ -50,14 +290,14 @@ This temporarily increases logging across VS Code channels for the diagnostic se
 
 If no WebSocket URL appears after reproducing at Trace level, the connection might have failed before transport setup. Collect the preceding Trace errors for support rather than guessing a hostname or port.
 
-**The VS Code server dynamically selects an available application port in the range `8704`-`8710`.** Use the port in the current attempt's Trace log. It can change on a later connection.
+**For the legacy path, the documented VS Code application-port range is `8704`-`8710`.** Use the port in the current attempt's Trace log. It can change on a later connection.
 
 The extension supports two endpoint formats. Replace `<application-port>` below with the port selected for that attempt:
 
-| Connection path | WebSocket URL format | Hostname for DNS/TCP checks | TCP destination port |
-| --- | --- | --- | --- |
-| Private endpoint | `wss://<compute-instance-name>.<region>.instances.azureml.ms:<application-port>/nbip/v1.0/ws-tcp` | `<compute-instance-name>.<region>.instances.azureml.ms` | `<application-port>` (`8704`-`8710`) |
-| Public endpoint | `wss://<compute-instance-name>-<application-port>.<region>.instances.azureml.ms/nbip/v1.0/ws-tcp` | `<compute-instance-name>-<application-port>.<region>.instances.azureml.ms` | `443` |
+| Connection path  | WebSocket URL format                                                                              | Hostname for DNS/TCP checks                                                | TCP destination port                 |
+| ---------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------ |
+| Private endpoint | `wss://<compute-instance-name>.<region>.instances.azureml.ms:<application-port>/nbip/v1.0/ws-tcp` | `<compute-instance-name>.<region>.instances.azureml.ms`                    | `<application-port>` (`8704`-`8710`) |
+| Public endpoint  | `wss://<compute-instance-name>-<application-port>.<region>.instances.azureml.ms/nbip/v1.0/ws-tcp` | `<compute-instance-name>-<application-port>.<region>.instances.azureml.ms` | `443`                                |
 
 The `-<application-port>` suffix in the public hostname selects the remote application port; it does **not** change the client's TCP destination port from `443` to that application port. For example, a public hostname containing `-8705` is still reached on TCP `443`. These are distinct connection paths, not interchangeable spellings of one address. The extension can try different paths on separate attempts, so compare log entries from the same attempt.
 
@@ -93,12 +333,12 @@ Test-NetConnection -ComputerName $EndpointHost -Port $EndpointPort -InformationL
 
 Use `TcpTestSucceeded`, not the ping result, to interpret `Test-NetConnection`. ICMP can be blocked even when the TCP connection works.
 
-| Result | What to check next |
-| --- | --- |
-| DNS lookup fails, or resolves to an unexpected address | Check the client's DNS server, VPN DNS configuration, and private DNS forwarding. For a private connection, confirm with your administrator that the address matches the workspace private endpoint. See [Configure a private endpoint](https://learn.microsoft.com/azure/machine-learning/how-to-configure-private-link?view=azureml-api-2). |
-| DNS succeeds, but TCP times out or `TcpTestSucceeded` is `False` | Check VPN/VNet routing, client and network firewall rules, applicable NSGs, and whether the target service is listening. DNS resolution alone does not prove network reachability. |
-| TCP reports connection refused | Verify the target service and port. An inactive listener or an actively rejecting network device can cause this result; it is not proof of a firewall block. |
-| `nc` reports success or `TcpTestSucceeded` is `True` | The TCP handshake works. Continue with the authenticated WebSocket test below; TCP success does not verify TLS, WebSocket upgrades, authentication, or the VS Code server. |
+| Result                                                           | What to check next                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DNS lookup fails, or resolves to an unexpected address           | Check the client's DNS server, VPN DNS configuration, and private DNS forwarding. For a private connection, confirm with your administrator that the address matches the workspace private endpoint. See [Configure a private endpoint](https://learn.microsoft.com/azure/machine-learning/how-to-configure-private-link?view=azureml-api-2). |
+| DNS succeeds, but TCP times out or `TcpTestSucceeded` is `False` | Check VPN/VNet routing, client and network firewall rules, applicable NSGs, and whether the target service is listening. DNS resolution alone does not prove network reachability.                                                                                                                                                            |
+| TCP reports connection refused                                   | Verify the target service and port. An inactive listener or an actively rejecting network device can cause this result; it is not proof of a firewall block.                                                                                                                                                                                  |
+| `nc` reports success or `TcpTestSucceeded` is `True`             | The TCP handshake works. Continue with the authenticated WebSocket test below; TCP success does not verify TLS, WebSocket upgrades, authentication, or the VS Code server.                                                                                                                                                                    |
 
 These commands test **direct TCP connectivity**, not an HTTP proxy connection. If your organization requires a proxy, have your administrator verify the route used by VS Code as well; a failed direct probe alone does not prove that the proxied connection is blocked.
 
@@ -117,6 +357,10 @@ Successful access to Azure ML studio on port `443` does not establish that the s
 
 ## Test inbound WebSocket connectivity
 
+This temporary-listener test is for **legacy diagnostics**, not the exec service. If only private application port
+8884 is open, use the [authenticated exec test above](#authenticated-websocket-upgrade-on-8884) instead.
+Do not stop the managed agent or replace its listener with an echo server.
+
 The Azure Machine Learning - Remote extension uses WebSockets to communicate between your local Visual Studio Code client and the compute instance. This test starts a temporary WebSocket server on the compute instance and connects to it from your local machine.
 
 Unlike VS Code's dynamically selected application port, the temporary listener uses a port you choose explicitly. The commands below use `8705` only as a sample test port. Use the same chosen port for the listener and both client scripts; it does not establish which port VS Code will select.
@@ -126,25 +370,25 @@ Unlike VS Code's dynamically selected application port, the temporary listener u
 1. Open the compute instance terminal in Azure Machine Learning studio.
 2. Download the latest stable x64 Linux build of `websocat`:
 
-   ```bash
-   cd ~
-   curl -fL --retry 3 \
-     https://github.com/vi/websocat/releases/latest/download/websocat.x86_64-unknown-linux-musl \
-     --output websocat
-   chmod +x websocat
-   ```
+    ```bash
+    cd ~
+    curl -fL --retry 3 \
+      https://github.com/vi/websocat/releases/latest/download/websocat.x86_64-unknown-linux-musl \
+      --output websocat
+    chmod +x websocat
+    ```
 
-   The `releases/latest` URL follows the latest stable release instead of pinning an alpha version. For an Arm64 compute instance, replace the asset name with `websocat.aarch64-unknown-linux-musl`. You can also select an asset manually from the [websocat releases page](https://github.com/vi/websocat/releases).
+    The `releases/latest` URL follows the latest stable release instead of pinning an alpha version. For an Arm64 compute instance, replace the asset name with `websocat.aarch64-unknown-linux-musl`. You can also select an asset manually from the [websocat releases page](https://github.com/vi/websocat/releases).
 
-   If your firewall blocks the download, download the binary on your local machine and upload it through **Azure Machine Learning studio > Authoring > Notebooks > Add files > Upload files**.
+    If your firewall blocks the download, download the binary on your local machine and upload it through **Azure Machine Learning studio > Authoring > Notebooks > Add files > Upload files**.
 
 3. Start the WebSocket server on an available test port in `8704`-`8710`, using `8705` as the example:
 
-   ```bash
-   ./websocat -s 8705
-   ```
+    ```bash
+    ./websocat -s 8705
+    ```
 
-   Keep this terminal open. If port `8705` is already in use, try another available port in the documented `8704`-`8710` range, such as `8704` or `8706`, and use the same application port in the local connection command. For the private path, also update the TCP diagnostic port; for the public path, update the port suffix in the hostname and keep the TCP diagnostic port at `443`.
+    Keep this terminal open. If port `8705` is already in use, try another available port in the documented `8704`-`8710` range, such as `8704` or `8706`, and use the same application port in the local connection command. For the private path, also update the TCP diagnostic port; for the public path, update the port suffix in the hostname and keep the TCP diagnostic port at `443`.
 
 ### 2. Connect from your local machine
 
