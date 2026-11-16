@@ -5,6 +5,12 @@ Use this guide when Visual Studio Code cannot connect to an Azure Machine Learni
 1. **Outbound connectivity:** The compute instance must be able to download the Visual Studio Code server.
 2. **Inbound connectivity:** Your local machine must be able to establish a WebSocket connection to the compute instance through the Azure Machine Learning endpoint.
 
+> [!TIP]
+> If the extension switches between private and public links or selects an unexpected route, see
+> [Troubleshoot private and public link connections](https://github.com/microsoft/vscode-tools-for-ai/wiki/Troubleshoot-private-and-public-link-connections).
+> That guide explains **Force Private Workspaces**, URL overrides, and how to identify route-selection failures
+> from the **Azure ML - Remote** output.
+
 Before running the tests, verify that your network security groups (NSGs) and firewalls meet the [Azure Machine Learning network requirements](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?tabs=ipaddress%2Cpublic). Pay particular attention to the [Visual Studio Code scenario](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?view=azureml-api-2&tabs=ipaddress%2Cpublic#scenario-visual-studio-code).
 
 > [!IMPORTANT]

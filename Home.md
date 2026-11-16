@@ -8,5 +8,6 @@ Here you can find Frequently asked questions and some common troubleshooting gui
 * [Azure Account Sign In Issues](https://github.com/microsoft/vscode-tools-for-ai/wiki/Azure-Account-Sign-in-Issues)
 * [New Streamlined Authentication flow in AzureML - Remote extension](https://github.com/microsoft/vscode-tools-for-ai/wiki/New-Streamlined-Authentication-flow-in-Azure-ML-%E2%80%90-Remote-extension)
 * [Remote Connection to Compute instance Issues](https://github.com/microsoft/vscode-tools-for-ai/wiki/Remote-connection-to-Compute-instance-issues)
+* [Troubleshoot private and public link connections](https://github.com/microsoft/vscode-tools-for-ai/wiki/Troubleshoot-private-and-public-link-connections)
 * [Azure ML YAML Issues](https://github.com/microsoft/vscode-tools-for-ai/wiki/Azure-ML-YAML-issues)
 * [Proxy Authentication Issue](https://github.com/microsoft/vscode-tools-for-ai/wiki/Proxy-Authentication-Issue)
