@@ -234,6 +234,9 @@ Check the output for a fresh route decision and the expected attempted URL.
 connection method, not private versus public routing. Older instructions may refer to the former
 `azureML-Remote.useExecServer` setting.
 
+For all global storage cache categories (including **Subscription cache**, **Remote session cache**, and **Tenant sign-in prompt preferences**) and a complete error-message reference, see
+[Remote Error Reference and Diagnostic Guide](https://github.com/microsoft/vscode-tools-for-ai/wiki/Remote-error-reference-and-diagnostic-guide).
+
 ## 6. Share a safe diagnostic report
 
 If the problem persists, use your approved support channel or

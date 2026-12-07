@@ -8,13 +8,13 @@ Use this guide when Visual Studio Code cannot connect to an Azure Machine Learni
 > [!TIP]
 > If the extension switches between private and public links or selects an unexpected route, see
 > [Troubleshoot private and public link connections](https://github.com/microsoft/vscode-tools-for-ai/wiki/Troubleshoot-private-and-public-link-connections).
-> That guide explains **Force Private Workspaces**, URL overrides, and how to identify route-selection failures
-> from the **Azure ML - Remote** output.
+> For a quick error-message-to-root-cause table and log-stage map across all Azure ML - Remote errors, see
+> [Remote Error Reference and Diagnostic Guide](https://github.com/microsoft/vscode-tools-for-ai/wiki/Remote-error-reference-and-diagnostic-guide).
 
 Before running the tests, verify that your network security groups (NSGs) and firewalls meet the [Azure Machine Learning network requirements](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?tabs=ipaddress%2Cpublic). Pay particular attention to the [Visual Studio Code scenario](https://learn.microsoft.com/azure/machine-learning/how-to-access-azureml-behind-firewall?view=azureml-api-2&tabs=ipaddress%2Cpublic#scenario-visual-studio-code).
 
 > [!IMPORTANT]
-> Current Azure ML - Remote versions enable `azureML-Remote.useExecServer` by default. For that mode, use
+> Current Azure ML - Remote versions enable `azureML-Remote.preferExecServer` (formerly `azureML-Remote.useExecServer`) by default. For that mode, use
 > [Exec-server connections on port 8884](#exec-server-connections-on-port-8884), including the existing-service
 > WebSocket test. The later legacy/temporary-echo-server examples are not port-8884 exec tests.
 
@@ -46,7 +46,7 @@ Do not disable the firewall or bypass certificate validation to make the test pa
 
 ## Exec-server connections on port 8884
 
-When `azureML-Remote.useExecServer` is `true`, compute-instance connections use exec-server application port
+When `azureML-Remote.preferExecServer` (formerly `azureML-Remote.useExecServer`) is `true`, compute-instance connections use exec-server application port
 **8884**. Authentication, a healthy agent, and a reachable endpoint are separate requirements. A successful sign-in
 or an `active` unit alone does not establish that the remote workbench can open.
 
@@ -171,7 +171,7 @@ agent, or an authentication failure.
 These checks use the **existing exec service on 8884**. They need no port 8705, temporary echo server, `websocat`,
 or new client download. Do not stop the agent or bind a test server to its occupied port.
 
-Enable `azureML-Remote.useExecServer` and open a new connection. Before reproducing, run **Developer: Set Log
+Enable `azureML-Remote.preferExecServer` (formerly `azureML-Remote.useExecServer`) and open a new connection. Before reproducing, run **Developer: Set Log
 Level...** and select global **Trace**. Then open **View > Output > Azure ML - Remote** and find
 `[RemoteResolver] build connection to wss://...`. Do not copy an endpoint from a later legacy-fallback attempt.
 If the output says exec is being skipped because of its fallback cache, clear only **Exec server fallback cache**
@@ -271,7 +271,7 @@ VS Code server, or prove that a remote workbench opens. Do not send echo message
 | Private DNS is wrong or TCP times out          | Correct DNS, VPN/peering routes, and scoped port-8884 rules. Correlate source/destination addresses and UTC time with firewall logs.                                   |
 | TCP works but TLS fails                        | Check certificate trust, hostname/SNI, TLS inspection, and the endpoint route; do not bypass certificate validation.                                                   |
 | HTTPS responds but the WebSocket upgrade fails | Check the current token, correct tenant/cloud/user access, WebSocket/subprotocol handling, and agent/reverse-proxy logs. HTTP 401/403 is not proof of a blocked port.  |
-| WebSocket succeeds but VS Code still fails     | Check VSDA/challenge errors, agent `serverlog` output, download dependencies, disk/permissions, and matching client/server builds. Collect a fresh redacted Trace log. |
+| WebSocket succeeds but VS Code still fails     | Check VSDA `initialization`/`handshake` errors, `Exec server startup timed out` (5-minute `serve` timeout), agent `[server]` / `serverlog` output, compute outbound download dependencies, disk/permissions, and matching client/server builds. Collect a fresh redacted Trace log. |
 
 If exec is disabled or falls back to legacy, the application port and tests differ. Opening 8884 alone does not
 enable legacy fallback. Restore the previous VS Code log level, normally **Info**, when diagnostics are complete.
