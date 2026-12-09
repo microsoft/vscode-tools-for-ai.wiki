@@ -116,11 +116,3 @@ Run **Azure ML - Remote: Clear cached data in global storage** from the Command 
 - **Output channels:** Desktop logs appear under **View > Output > Azure ML - Remote**. On `vscode.dev`, check **Azure ML - Remote** / **Azure ML - Remote Web** and **vscode.dev** output channels.
 - **Desktop-only features:** `azureML - Remote.portsToForward` and direct local TCP/PowerShell checks apply to Desktop VS Code, not VS Code Web.
 
-## 5. Safety and redaction rules
-
-Never recommend or perform these actions when troubleshooting:
-
-- Do **not** disable firewalls, open port `8884` (or `8704`-`8710`) to the public internet, or enable public workspace access to bypass a private-network failure.
-- Do **not** bypass TLS certificate validation (such as `curl -k` or disabling strict SSL).
-- Do **not** change `vscode-agent.service` from loopback `127.0.0.1:8884` to `0.0.0.0`.
-- Do **not** share access tokens, `Authorization` headers, cookies, `x-ms-proxy#Authorization#...` WebSocket subprotocols, or unredacted `/etc/environment*` / journal logs.
